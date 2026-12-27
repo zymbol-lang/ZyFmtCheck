@@ -137,6 +137,13 @@ def comment_bag(src: str) -> Counter:
     return _scan(src)[1]
 
 
+def letters(src: str) -> str:
+    """The whole file, comments in their place, without blanks and without the
+    `;` that parts two statements. What §2 lets the formatter touch is exactly
+    what this drops, so before and after must be one and the same string."""
+    return "".join(c for c in src if not c.isspace() and c != ";")
+
+
 def layout_kind(before: str, after: str) -> str:
     """Which layout rule a whitespace-only line change looks like.
 
@@ -221,6 +228,9 @@ def verify(src_dir: Path, work: Path, files: list[Path], verbose: bool):
             new = comment_bag(after) - comment_bag(before)
             findings.append((rel, "a COMMENT changed",
                              f"-{list(gone)[:1]}  +{list(new)[:1]}"))
+            continue
+        if letters(before) != letters(after):
+            findings.append((rel, "a COMMENT moved", _first_diff(letters(before), letters(after))))
             continue
         for b, a in zip(before.split("\n"), after.split("\n")):
             if b != a:

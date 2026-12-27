@@ -1,0 +1,25 @@
+// FMT-007 — a comment stays where it was written (author, 2026-12-26; ZEBOL's
+// FZ-1, FZ-2 and FZ-3). Each one here moved before v0.0.13: behind a `¶`, behind
+// a block, behind a `{`, in front of the code, between the elements of a table,
+// and over a function, which came out apart from its own explanation.
+/* before */ x = 1 // behind
+>> x ¶ // behind the ¶
+
+? x == 1 { // behind the {
+    >> "yes" ¶
+} // behind the }
+_ {
+    >> "no" ¶
+}
+
+table = [
+    1, // one
+    // about two
+    2
+]
+>> table ¶
+
+// Goes with the function it is over
+one(a) { <~ a } // behind the function
+
+>> one(x) ¶

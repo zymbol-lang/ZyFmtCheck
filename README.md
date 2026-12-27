@@ -19,7 +19,7 @@ This project exists because that rule was written down and broken anyway.
 
 ## Why it is a project and not a test
 
-`interpreter/FORMATTER_RULES.md` states the contract in prose, and the formatter
+`zymbol-design/FORMATTER_RULES.md` states the contract in prose, and the formatter
 carries its own safety gate. Neither was enough:
 
 - **The gate compares tokens**, and a `TokenKind` carries the *value*, not the
@@ -40,7 +40,7 @@ is read by the runner and by nothing else. **Adding a normalization means adding
 an entry with a reason, in a file a reviewer opens.** A formatter cannot grow a
 new power quietly. That is the whole design.
 
-## The pins — five findings, five minimal files
+## The pins — six findings, six minimal files
 
 `cases/pin/` holds one file per named finding, and the assertion is the sharpest
 a formatter allows: **each is already formatted, so `zymbol fmt` on it must be a
@@ -61,6 +61,7 @@ first drafts held while the fix was gone.
 | `FMT-004` | a bare non-ASCII key stays bare |
 | `FMT-005` | a quoted key stays quoted |
 | `FMT-006` | an output statement is never wrapped |
+| `FMT-007` | a comment stays between the two tokens it was between |
 
 Three things they taught, written in their own headers so the next editor does
 not repeat them:
@@ -94,9 +95,9 @@ Pins first, then three phases over each body:
 1. **Format** — copy the tree to a *temporary directory* and format every `.zy`
    there. Never in place: the formatter writes, and a validator that can damage
    what it validates is worse than none.
-2. **Verify** — the code skeleton and the multiset of comments must be
-   unchanged, and every remaining difference must be one `normalizations.toml`
-   declares. An unexplained one names the file and quotes both sides.
+2. **Verify** — the file must be the same, letter by letter, without its blanks
+   and the `;` between statements: code and comments, each in its place. A
+   difference names the file and quotes both sides.
 3. **Run** — execute the application's own suite **from the copy** and require
    the same output. Everything above is a proxy for this question, and a
    skeleton comparison can be fooled by a reordering it cannot see. Running
@@ -123,7 +124,7 @@ Two behaviours, both invisible to the gate and to P1–P4, both now fixed:
 | **Interpolated strings were re-spelled** | a newline written inside `"…{x}…"` came back as `\n`, and `\'` came back as `'`. `literal_source_form` had an arm for `String` and none for `InterpolatedString`. Same family as `४२` → `42`. |
 | **The export block was moved** | a module opening with `#> { … }` and imports underneath came back with the two swapped. |
 | **A dictionary key was re-spelled, twice over** | the quoted form went through Rust's `{:?}`, writing a combining mark as `\u{941}` — syntax Zymbol does not have, which its own lexer then read as a broken interpolation. And the bare/quoted decision used `is_alphanumeric()`, narrower than the lexer's rule, so `मुद्रा` was judged to need quoting. |
-| **A quoted key was un-quoted** | a key arrives as a bare `String` either way, so the formatter had to guess and printed every key that *could* be bare bare — `String("k")` became `Ident("k")`. Fixed by recording `quoted` on the node, the remedy §12 names. |
+| **A quoted key was un-quoted** | a key arrives as a bare `String` either way, so the formatter had to guess and printed every key that *could* be bare bare — `String("k")` became `Ident("k")`. Fixed by recording `quoted` on the node, the remedy §2.1 names. |
 | **An output statement was wrapped** | `>>` and `>>~` end at the line, so breaking a long call inside one ends the statement and leaves a fragment. |
 
 All five are fixed and all five have a pin. The common shape is worth naming:
